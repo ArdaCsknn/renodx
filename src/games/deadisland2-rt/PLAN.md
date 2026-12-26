@@ -25,20 +25,26 @@ Inferred, to settle by measurement:
 Addon, live settings, own MCP tools, read-only FSR2 recorder. Also carries the missing reflections fix, brought forward at the user's request.
 Done when: the snapshot shows real gameplay dispatches with a 3840x2160 display size, changing jitter and sensible camera values; the game looks unchanged; the HDR mod still works beside it.
 
-### M1: DLSS Super Resolution and DLAA
+### M1: Upscaling: DLSS, DLAA and FSR 3/4
 
-Replace the FSR2 dispatch with DLSS, using the recorded inputs. Settings: Off/DLSS, model preset, sharpness.
-Done when: every input is verified with NVIDIA's debug overlay, live switching back to FSR2 works, and there is no ghosting or shimmer the user rejects.
+Replace the FSR2 dispatch, using the recorded inputs. Settings: FSR 2/DLSS/DLAA/FSR 3 or 4, model preset. No sharpness for DLSS: it no longer supports it.
+
+1. DLSS and DLAA through NGX.
+2. FSR 3/4 through AMD's FidelityFX loader, as in fate-extra (`upscaling/fsr.hpp`). AMD's DLL picks the version the GPU supports; the overlay shows which one runs.
+
+Done when: every DLSS input is verified with NVIDIA's debug overlay, live switching between all upscalers works, and there is no ghosting or shimmer the user rejects.
+
+Accepted by the user on 2026-12-26. Follow-ups: FSR 4 on AMD cards, NVIDIA's debug overlay.
 
 ### M2: QoL and performance
 
 Find UE4 console variables safely; expose only useful ones (film grain, chromatic aberration, motion blur, sharpening, LOD and shadow distance). Test the UE4 optimizations from `fate-extra` one at a time.
 Done when: each setting has a visible or measured effect in this game. Anything without one is dropped.
 
-### M3: Frame Generation and Reflex
+### M3: Frame Generation, Reflex and Anti-Lag 2
 
-Through Streamline.
-Done when: UI stays clean, frame pacing is measured, and it can be toggled live or clearly says it needs a restart.
+DLSS frame generation and Reflex through Streamline, FSR frame generation through FidelityFX, Anti-Lag 2 through AMD's SDK. AMD-only parts need testers with AMD cards. Study fate-extra's `presentation.hpp` and `frame_generation/` first.
+Done when: UI stays clean, frame pacing is measured, and each can be toggled live or clearly says it needs a restart.
 
 ### M4: Ray tracing research
 
@@ -70,5 +76,5 @@ Decided after M7 from measured cost and material coverage.
 | --- | --- |
 | [MGSV Phantom FX](https://github.com/teemupynnonen/mgsv-phantom-fx) | M4-M7: reading engine meshes, BLAS budgets, skinning, denoising (`docs/DEVELOPMENT.md`) |
 | [twattila](https://github.com/arshiatn/renodx/tree/atn-mods/src/games/twattila) | M5-M8: D3D12 ray tracing inside RenoDX, NRD, Ray Reconstruction, RTXDI, SHaRC |
-| [fate-extra](https://github.com/Toru77/renodx/tree/main/src/games/fate-extra) | M1-M3: UE4 D3D12 upscaling, console variables, optimizations (`optimizations.md`) |
+| [fate-extra](https://github.com/Toru77/renodx/tree/main/src/games/fate-extra) | M1-M3: UE4 D3D12 DLSS and FSR 3/4, both frame generations, console variables, optimizations (`optimizations.md`) |
 | `src/games/ff7remake` | M1: DLAA in a UE4 D3D12 game with current RenoDX helpers |

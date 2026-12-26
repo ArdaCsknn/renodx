@@ -9,6 +9,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <string>
 
 // The game links FSR2 statically and exports its API by name.
 namespace deadisland2_rt::fsr2 {
@@ -21,6 +22,12 @@ struct Float2 {
 struct Size {
   uint32_t width;
   uint32_t height;
+};
+
+// Why an upscaler that replaces FSR2 could not run.
+struct Failure {
+  std::string message;
+  uint32_t code = 0;
 };
 
 struct Resource {
@@ -58,6 +65,7 @@ struct DispatchDescription {
   float camera_near;
   float camera_far;
   float camera_fov_vertical;
+  uint8_t options[8];  // The dispatch reads a flag at 0x548. Carried over unchanged.
 };
 
 // Leading fields of FfxFsr2ContextDescription, which the context starts with.
@@ -73,8 +81,18 @@ static_assert(sizeof(Resource) == 0xB8);
 static_assert(offsetof(Resource, width) == 0x90);
 static_assert(offsetof(Resource, state) == 0xA4);
 static_assert(offsetof(DispatchDescription, render_size) == 0x520);
+static_assert(offsetof(DispatchDescription, options) == 0x548);
+static_assert(sizeof(DispatchDescription) == 0x550);  // Size the game copies.
 static_assert(offsetof(ContextHeader, max_render_size) == 0x4);
 
+// FfxFsr2InitializationFlagBits.
+inline constexpr uint32_t FLAG_HDR = 1u << 0;
+inline constexpr uint32_t FLAG_DISPLAY_SIZE_MOTION = 1u << 1;
+inline constexpr uint32_t FLAG_JITTERED_MOTION = 1u << 2;
+inline constexpr uint32_t FLAG_DEPTH_INVERTED = 1u << 3;
+inline constexpr uint32_t FLAG_AUTO_EXPOSURE = 1u << 5;
+
+using UpscaleRatioFunction = float (*)(uint32_t quality_mode);
 using DispatchFunction = int32_t (*)(void* context, const DispatchDescription* description);
 
 }  // namespace deadisland2_rt::fsr2

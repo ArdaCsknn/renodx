@@ -83,6 +83,7 @@ void main(
   r0.w = r0.w * 3 + 1;
   r0.x = r0.x ? r1.w : 1;
   r0.x = r0.x * r0.w;
+  float custom_visible = r0.x;  // CUSTOM
   r0.w = t2.SampleLevel(s0_s, r3.xw, 0).x;
   r1.w = t2.SampleLevel(s0_s, r3.zy, 0).x;
   r2.y = t2.SampleLevel(s0_s, r3.xy, 0).x;
@@ -100,6 +101,7 @@ void main(
   r2.w = r2.w * 3 + 1;
   r0.w = r0.w ? r2.z : 1;
   r0.w = r0.w * r2.w;
+  custom_visible = max(custom_visible, r0.w);  // CUSTOM
   r0.w = r0.w * r1.x;
   r0.x = r0.x * r1.z + r0.w;
   r0.w = r1.w * cb1[65].z + -cb1[65].w;
@@ -116,6 +118,7 @@ void main(
   r1.z = r1.z * 3 + 1;
   r0.w = r0.w ? r1.x : 1;
   r0.w = r0.w * r1.z;
+  custom_visible = max(custom_visible, r0.w);  // CUSTOM
   r0.x = r0.w * r1.y + r0.x;
   r0.w = r2.y * cb1[65].z + -cb1[65].w;
   r1.x = r2.y * cb1[65].x + cb1[65].y;
@@ -131,6 +134,10 @@ void main(
   r1.x = r1.x * 3 + 1;
   r0.y = r0.y ? r0.w : 1;
   r0.y = r0.y * r1.x;
+  custom_visible = max(custom_visible, r0.y);  // CUSTOM
   o0.xyzw = r0.yyyy * r0.zzzz + r0.xxxx;
+  // CUSTOM: blending the four samples marks a one pixel line around every object, which cuts lines into reflections.
+  // Something was hidden last frame only if all four samples say so.
+  o0.xyzw = custom_visible;
   return;
 }
