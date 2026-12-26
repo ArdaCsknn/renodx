@@ -19,18 +19,18 @@ class CallbackRegistry {
  public:
   bool Register(Callback callback) {
     if (callback == nullptr) return false;
-    const Entry entry{cross_addon::internal::GetModuleToken(), callback};
+    const Entry entry{&cross_addon::internal::MODULE_TOKEN, callback};
     if (std::ranges::find(entries, entry) != entries.end()) return false;
     entries.push_back(entry);
     return true;
   }
 
   bool Unregister(Callback callback) {
-    return std::erase(entries, Entry{cross_addon::internal::GetModuleToken(), callback}) != 0u;
+    return std::erase(entries, Entry{&cross_addon::internal::MODULE_TOKEN, callback}) != 0u;
   }
 
   void WithdrawModule() {
-    const auto* owner = cross_addon::internal::GetModuleToken();
+    const void* const owner = &cross_addon::internal::MODULE_TOKEN;
     std::erase_if(entries, [owner](const Entry& entry) { return entry.first == owner; });
   }
 
@@ -41,7 +41,7 @@ class CallbackRegistry {
   }
 
  private:
-  using Entry = std::pair<cross_addon::internal::ModuleToken, Callback>;
+  using Entry = std::pair<const void*, Callback>;
   cross_addon::vector<Entry> entries;
 };
 
